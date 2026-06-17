@@ -1,0 +1,2086 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Mbak Tulung Mbak Nganjuk - Jasa antar jemput, edit foto, pembuatan makalah, dan website terpercaya di Nganjuk.">
+    <title>Mbak Tulung Mbak Nganjuk | Jasa Terpercaya</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-dark: #0a0e27;
+            --secondary-dark: #151b3d;
+            --accent-cyan: #00d9ff;
+            --accent-purple: #bd00ff;
+            --accent-gold: #ffd700;
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --gradient-gold: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            --glass-bg: rgba(21, 27, 61, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; scroll-padding-top: 100px; }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--primary-dark);
+            color: #ffffff;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Background Animation */
+        .bg-animation {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 119, 198, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(0, 217, 255, 0.1) 0%, transparent 50%);
+            animation: bgPulse 15s ease-in-out infinite;
+        }
+        @keyframes bgPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+
+        .particle {
+            position: fixed; border-radius: 50%;
+            background: rgba(0, 217, 255, 0.5);
+            pointer-events: none; animation: float 20s infinite; z-index: -1;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; } 90% { opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Loader */
+        #loader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--primary-dark); z-index: 9999;
+            display: flex; justify-content: center; align-items: center;
+            flex-direction: column; transition: opacity 0.5s ease;
+        }
+        .loader-spinner {
+            width: 80px; height: 80px;
+            border: 4px solid rgba(0, 217, 255, 0.1);
+            border-top: 4px solid var(--accent-cyan);
+            border-radius: 50%; animation: spin 1s linear infinite;
+            margin: 0 auto 20px; box-shadow: 0 0 30px rgba(0, 217, 255, 0.5);
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .loader-text {
+            font-size: 1.5rem; font-weight: 800;
+            background: var(--gradient-gold);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; letter-spacing: 3px;
+        }
+
+        /* Navbar */
+        .navbar {
+            padding: 20px 0;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            background: transparent;
+        }
+        .navbar.scrolled {
+            background: rgba(10, 14, 39, 0.95); backdrop-filter: blur(20px);
+            padding: 15px 0; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+        .navbar-brand {
+            font-weight: 900; font-size: 1.6rem;
+            background: var(--gradient-gold);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex; align-items: center;
+        }
+        .navbar-logo {
+            height: 40px; width: 40px; border-radius: 50%;
+            object-fit: cover; margin-right: 10px;
+            border: 2px solid var(--accent-gold);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.4);
+        }
+        .nav-link {
+            color: rgba(255, 255, 255, 0.9) !important; font-weight: 500;
+            margin: 0 12px; transition: all 0.3s; font-size: 0.95rem;
+        }
+        .nav-link:hover { color: var(--accent-cyan) !important; }
+
+        .btn-custom {
+            background: var(--gradient-gold); color: var(--primary-dark);
+            font-weight: 700; padding: 10px 25px; border-radius: 50px;
+            border: none; transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.3);
+        }
+        .btn-custom:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(255, 215, 0, 0.4);
+            color: var(--primary-dark);
+        }
+        .btn-outline-custom {
+            border: 2px solid var(--accent-cyan); color: var(--accent-cyan);
+            font-weight: 600; padding: 10px 25px; border-radius: 50px;
+            transition: all 0.3s; background: transparent;
+        }
+        .btn-outline-custom:hover {
+            background: var(--accent-cyan); color: var(--primary-dark);
+        }
+
+        /* Hero */
+        .hero-section {
+            min-height: 100vh; display: flex; align-items: center;
+            padding: 120px 0 80px;
+        }
+        .hero-title {
+            font-size: clamp(2rem, 4.5vw, 3.5rem); font-weight: 900;
+            line-height: 1.1; margin-bottom: 20px;
+        }
+        .hero-title .gradient-text {
+            background: var(--gradient-3);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero-title .gold-text {
+            background: var(--gradient-gold);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero-subtitle {
+            font-size: 1.1rem; color: rgba(255, 255, 255, 0.75);
+            margin-bottom: 30px; max-width: 600px;
+        }
+        .hero-image {
+            border-radius: 30px; overflow: hidden;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+            max-width: 420px; margin: 0 auto;
+        }
+        .hero-image img { width: 100%; height: auto; display: block; }
+
+        /* Section Headers */
+        .section-header { text-align: center; margin-bottom: 60px; }
+        .section-badge {
+            display: inline-block;
+            background: rgba(189, 0, 255, 0.1);
+            border: 1px solid rgba(189, 0, 255, 0.3);
+            color: var(--accent-purple); padding: 8px 25px;
+            border-radius: 50px; font-size: 0.85rem;
+            font-weight: 600; margin-bottom: 15px;
+            text-transform: uppercase; letter-spacing: 2px;
+        }
+        .section-title {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 800; margin-bottom: 20px;
+        }
+        .section-title span {
+            background: var(--gradient-2);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ========================================= */
+        /* MAP SECTION - WITH CLICK FEATURE          */
+        /* ========================================= */
+        .map-section {
+            padding: 100px 0;
+            background: linear-gradient(180deg, transparent 0%, rgba(0, 217, 255, 0.05) 50%, transparent 100%);
+        }
+
+        .map-container {
+            position: relative;
+            width: 100%;
+            height: 700px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 25px 80px rgba(0, 217, 255, 0.2);
+            overflow: hidden;
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* Top Bar */
+        .map-top-bar {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            gap: 10px;
+            align-items: stretch;
+        }
+
+        .search-panel {
+            flex: 1;
+            background: rgba(10, 14, 39, 0.97);
+            backdrop-filter: blur(20px);
+            border-radius: 15px;
+            padding: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 217, 255, 0.3);
+        }
+
+        .search-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+            align-items: center;
+        }
+        .search-row:last-child { margin-bottom: 0; }
+
+        .search-input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        .search-input-wrapper i.input-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.9rem;
+            z-index: 2;
+        }
+        .search-row.pickup .input-icon { color: #ff4757; }
+        .search-row.destination .input-icon { color: #2ed573; }
+
+        .map-search-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            padding: 10px 12px 10px 38px;
+            color: white;
+            font-size: 13px;
+            outline: none;
+            transition: all 0.3s;
+            font-family: 'Outfit', sans-serif;
+        }
+        .map-search-input:focus {
+            border-color: var(--accent-cyan);
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 0 15px rgba(0, 217, 255, 0.2);
+        }
+        .map-search-input::placeholder { color: rgba(255, 255, 255, 0.5); }
+
+        .btn-locate {
+            background: rgba(0, 217, 255, 0.15);
+            border: 2px solid var(--accent-cyan);
+            color: var(--accent-cyan);
+            border-radius: 10px;
+            padding: 0 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+            font-family: 'Outfit', sans-serif;
+        }
+        .btn-locate:hover {
+            background: var(--accent-cyan);
+            color: var(--primary-dark);
+        }
+
+        /* Autocomplete */
+        .autocomplete-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: rgba(10, 14, 39, 0.98);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 217, 255, 0.3);
+            border-radius: 10px;
+            margin-top: 5px;
+            max-height: 200px;
+            overflow-y: auto;
+            display: none;
+            z-index: 1001;
+        }
+        .autocomplete-list.show { display: block; }
+
+        .autocomplete-item {
+            padding: 10px 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 12px;
+        }
+        .autocomplete-item:hover { background: rgba(0, 217, 255, 0.15); }
+        .autocomplete-item i { color: var(--accent-cyan); margin-top: 2px; flex-shrink: 0; }
+        .autocomplete-item .place-name {
+            color: white; font-weight: 600;
+            display: block; margin-bottom: 2px;
+        }
+        .autocomplete-item .place-detail {
+            color: rgba(255, 255, 255, 0.5); font-size: 11px;
+        }
+
+        /* Action Buttons */
+        .map-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .map-action-btn {
+            flex: 1;
+            padding: 10px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 13px;
+            font-family: 'Outfit', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .map-action-btn.primary {
+            background: var(--accent-gold);
+            color: var(--primary-dark);
+        }
+        .map-action-btn.primary:hover {
+            background: #ffed4e;
+            transform: translateY(-2px);
+        }
+        .map-action-btn.secondary {
+            background: rgba(255, 71, 87, 0.15);
+            color: #ff4757;
+            border: 1px solid rgba(255, 71, 87, 0.3);
+        }
+        .map-action-btn.secondary:hover {
+            background: #ff4757;
+            color: white;
+        }
+        .map-action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Layer Control */
+        .layer-control {
+            background: rgba(10, 14, 39, 0.97);
+            backdrop-filter: blur(20px);
+            border-radius: 15px;
+            padding: 6px;
+            border: 1px solid rgba(0, 217, 255, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            display: flex;
+            gap: 4px;
+        }
+        .layer-btn {
+            background: transparent;
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 11px;
+            font-weight: 600;
+            font-family: 'Outfit', sans-serif;
+            white-space: nowrap;
+        }
+        .layer-btn:hover, .layer-btn.active {
+            background: var(--accent-cyan);
+            color: var(--primary-dark);
+        }
+
+        /* Click Mode Indicator - NEW */
+        .click-mode-indicator {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            background: rgba(10, 14, 39, 0.97);
+            backdrop-filter: blur(20px);
+            border-radius: 50px;
+            padding: 12px 20px;
+            border: 2px solid var(--accent-cyan);
+            box-shadow: 0 10px 40px rgba(0, 217, 255, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .click-mode-indicator.pickup-mode {
+            border-color: #ff4757;
+            box-shadow: 0 10px 40px rgba(255, 71, 87, 0.3);
+        }
+        .click-mode-indicator.destination-mode {
+            border-color: #2ed573;
+            box-shadow: 0 10px 40px rgba(46, 213, 115, 0.3);
+        }
+        .click-mode-indicator i {
+            font-size: 16px;
+        }
+        .click-mode-indicator.pickup-mode i { color: #ff4757; }
+        .click-mode-indicator.destination-mode i { color: #2ed573; }
+
+        /* Click hint animation */
+        .click-hint {
+            position: absolute;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 999;
+            background: rgba(10, 14, 39, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 15px;
+            padding: 15px 25px;
+            border: 1px solid var(--accent-cyan);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            text-align: center;
+            display: none;
+            animation: bounce 2s infinite;
+        }
+        .click-hint.show { display: block; }
+        .click-hint i {
+            font-size: 2rem;
+            color: var(--accent-cyan);
+            margin-bottom: 8px;
+            display: block;
+        }
+        .click-hint-text {
+            font-size: 13px;
+            font-weight: 600;
+            color: white;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-10px); }
+        }
+
+        /* POI Legend */
+        .poi-legend {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(10, 14, 39, 0.97);
+            backdrop-filter: blur(20px);
+            border-radius: 15px;
+            padding: 12px;
+            border: 1px solid rgba(0, 217, 255, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            z-index: 999;
+            max-width: 200px;
+        }
+        .poi-legend-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .poi-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 5px;
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        .poi-legend-item:last-child { margin-bottom: 0; }
+        .poi-legend-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        /* Result Panel */
+        .result-panel {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            max-width: 350px;
+            background: rgba(10, 14, 39, 0.97);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 20px;
+            z-index: 999;
+            border: 1px solid var(--accent-gold);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5);
+            display: none;
+        }
+        .result-panel.show {
+            display: block;
+            animation: slideUp 0.4s ease;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .result-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--accent-gold);
+        }
+        .result-close {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .result-close:hover { background: rgba(255, 255, 255, 0.2); }
+
+        .result-price-value {
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: var(--gradient-gold);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.1;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .result-details {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .result-detail-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+        }
+        .result-detail-item i {
+            color: var(--accent-cyan);
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+            display: block;
+        }
+        .result-detail-item .value {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: white;
+        }
+        .result-detail-item .label {
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+        }
+        .discount-notice {
+            background: rgba(46, 213, 115, 0.15);
+            border: 1px solid #2ed573;
+            border-radius: 10px;
+            padding: 8px 12px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #2ed573;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        .result-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .result-actions a {
+            flex: 1;
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+        .result-actions .wa-btn { background: #25D366; color: white; }
+        .result-actions .gmaps-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .result-actions a:hover { transform: translateY(-2px); }
+
+        /* Map Loading */
+        .map-loading {
+            position: absolute;
+            inset: 0;
+            background: rgba(10, 14, 39, 0.95);
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 30px;
+            gap: 15px;
+        }
+        .map-loading.hidden { display: none; }
+
+        @keyframes markerPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.15); opacity: 0.85; }
+        }
+
+        /* POI Marker Styles */
+        .poi-marker {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            border: 2px solid white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            font-size: 12px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .poi-marker:hover {
+            transform: scale(1.2);
+            z-index: 1000 !important;
+        }
+
+        /* Popup */
+        .custom-popup .leaflet-popup-content-wrapper {
+            background: rgba(10, 14, 39, 0.98) !important;
+            border-radius: 15px !important;
+            border: 1px solid var(--accent-cyan) !important;
+            color: white !important;
+        }
+        .custom-popup .leaflet-popup-content { margin: 0 !important; color: white !important; }
+        .custom-popup .leaflet-popup-tip { background: rgba(10, 14, 39, 0.98) !important; }
+        .custom-popup .leaflet-popup-close-button { color: white !important; }
+        .popup-content { padding: 15px; min-width: 220px; }
+        .popup-title { font-weight: 700; font-size: 14px; margin-bottom: 5px; }
+        .popup-address { color: rgba(255, 255, 255, 0.7); font-size: 12px; line-height: 1.5; }
+
+        /* Pricing */
+        .pricing-section { padding: 100px 0; }
+        .pricing-card {
+            background: var(--glass-bg); backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border); border-radius: 30px;
+            padding: 40px 30px; height: 100%;
+            transition: all 0.4s; overflow: hidden;
+        }
+        .pricing-card.featured {
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 60px rgba(255, 215, 0, 0.2);
+        }
+        .pricing-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(0, 217, 255, 0.3);
+        }
+        .pricing-icon {
+            width: 70px; height: 70px; background: var(--gradient-2);
+            border-radius: 20px; display: flex; align-items: center;
+            justify-content: center; font-size: 1.8rem; margin-bottom: 20px;
+        }
+        .pricing-name { font-size: 1.4rem; font-weight: 700; margin-bottom: 15px; }
+        .pricing-features { list-style: none; margin: 20px 0; }
+        .pricing-features li {
+            padding: 8px 0; color: rgba(255, 255, 255, 0.75);
+            display: flex; align-items: flex-start; gap: 10px;
+            font-size: 0.9rem;
+        }
+        .pricing-features li i { color: var(--accent-cyan); margin-top: 4px; }
+
+        /* FAQ */
+        .faq-section { padding: 100px 0; }
+        .accordion-item {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            margin-bottom: 15px; border-radius: 15px !important;
+            overflow: hidden;
+        }
+        .accordion-button {
+            background: transparent; color: white;
+            font-weight: 600; padding: 20px 25px;
+            box-shadow: none !important;
+        }
+        .accordion-button:not(.collapsed) {
+            background: rgba(0, 217, 255, 0.1);
+            color: var(--accent-cyan);
+        }
+        .accordion-button::after { filter: brightness(0) invert(1); }
+        .accordion-body { padding: 20px 25px; color: rgba(255, 255, 255, 0.75); }
+
+        /* Contact */
+        .contact-section { padding: 100px 0; }
+        .contact-card {
+            background: var(--glass-bg); backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border); border-radius: 30px;
+            padding: 50px;
+        }
+        .contact-info-item {
+            display: flex; align-items: center; gap: 20px;
+            margin-bottom: 20px; padding: 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 15px; transition: all 0.3s;
+        }
+        .contact-info-item:hover {
+            background: rgba(255, 255, 255, 0.06);
+            transform: translateX(5px);
+        }
+        .contact-icon {
+            width: 55px; height: 55px; background: var(--gradient-3);
+            border-radius: 15px; display: flex; align-items: center;
+            justify-content: center; font-size: 1.4rem; flex-shrink: 0;
+        }
+        .btn-whatsapp {
+            background: #25D366; color: white;
+            padding: 15px 40px; border-radius: 50px;
+            font-weight: 700; text-decoration: none;
+            display: inline-block; transition: all 0.3s;
+        }
+        .btn-whatsapp:hover { transform: translateY(-3px); color: white; }
+
+        /* Footer */
+        footer {
+            background: rgba(10, 14, 39, 0.8);
+            border-top: 1px solid var(--glass-border);
+            padding: 50px 0 30px;
+        }
+        .footer-brand {
+            font-size: 1.6rem; font-weight: 900;
+            background: var(--gradient-gold);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; margin-bottom: 15px;
+        }
+        .footer-links { list-style: none; }
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.6);
+            text-decoration: none; transition: all 0.3s;
+        }
+        .footer-links a:hover { color: var(--accent-cyan); }
+
+        /* Floating WA */
+        .floating-wa {
+            position: fixed; bottom: 30px; right: 30px;
+            width: 60px; height: 60px; background: #25D366;
+            border-radius: 50%; display: flex; align-items: center;
+            justify-content: center; font-size: 2rem; color: white;
+            box-shadow: 0 10px 30px rgba(37, 211, 102, 0.4);
+            z-index: 1000; text-decoration: none;
+            animation: waPulse 2s infinite;
+        }
+        @keyframes waPulse {
+            0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(37, 211, 102, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+        }
+        .floating-wa:hover { transform: scale(1.1); color: white; }
+
+        /* Responsive */
+        @media (max-width: 991px) {
+            .hero-section { text-align: center; padding-top: 130px; }
+            .hero-image { margin-top: 40px; }
+            .map-container { height: 800px; }
+        }
+        @media (max-width: 768px) {
+            .map-container { height: 850px; border-radius: 20px; }
+            #map { border-radius: 20px; }
+            
+            .map-top-bar {
+                flex-direction: column;
+                left: 10px; right: 10px; top: 10px;
+            }
+            
+            .search-panel { padding: 10px; }
+            .search-row { flex-direction: column; gap: 6px; }
+            .btn-locate { padding: 8px; justify-content: center; }
+            .map-search-input { font-size: 12px; padding: 8px 10px 8px 35px; }
+            
+            .layer-control {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+            .layer-btn { padding: 6px 10px; font-size: 10px; }
+            
+            .poi-legend {
+                bottom: 10px;
+                left: 10px;
+                max-width: 150px;
+                padding: 10px;
+            }
+            
+            .result-panel {
+                left: 10px; right: 10px; bottom: 10px;
+                max-width: none;
+                padding: 15px;
+            }
+            .result-price-value { font-size: 2rem; }
+            .result-details { grid-template-columns: repeat(3, 1fr); gap: 5px; }
+            .result-detail-item { padding: 8px 5px; }
+            .result-detail-item .value { font-size: 0.85rem; }
+            
+            .contact-card { padding: 30px 20px; }
+
+            .click-mode-indicator {
+                top: auto;
+                bottom: 100px;
+                left: 10px;
+                right: 10px;
+                transform: none;
+                justify-content: center;
+                font-size: 12px;
+                padding: 10px 15px;
+            }
+
+            .click-hint {
+                bottom: 160px;
+                padding: 12px 20px;
+            }
+        }
+
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: var(--primary-dark); }
+        ::-webkit-scrollbar-thumb { background: var(--gradient-3); border-radius: 6px; }
+
+        .leaflet-container { font-family: 'Outfit', sans-serif; }
+        .leaflet-control-attribution {
+            background: rgba(255, 255, 255, 0.85) !important;
+            font-size: 10px !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+    <div id="particles"></div>
+
+    <div id="loader">
+        <div class="loader-spinner"></div>
+        <div class="loader-text">MTM NGANJUK</div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <img src="img/logomtm.jpeg" alt="Logo" class="navbar-logo">
+                MTM NGANJUK
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" style="border-color: rgba(255,255,255,0.2);">
+                <i class="fas fa-bars text-light"></i>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item"><a class="nav-link" href="#beranda">Beranda</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#layanan">Layanan</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#harga">Harga</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#antar-jemput">Antar Jemput</a></li>
+                    <li class="nav-item ms-lg-3 mt-3 mt-lg-0">
+                        <a href="https://wa.me/6281456033036" class="btn btn-custom" target="_blank">
+                            <i class="fab fa-whatsapp me-2"></i>Pesan
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section id="beranda" class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <h1 class="hero-title">
+                        <span class="gradient-text">Jasa Antar Jemput,</span><br>
+                        Edit Foto, Tugas Sekolah<br>
+                        <span class="gold-text">& Website di Nganjuk</span>
+                    </h1>
+                    <p class="hero-subtitle">
+                        Melayani dengan harga terjangkau  <strong style="color: var(--accent-gold);"> dan</strong> pengerjaan cepat.
+                    </p>
+                    <div class="d-flex gap-3 flex-wrap">
+                        <a href="https://wa.me/6281456033036" class="btn btn-custom btn-lg" target="_blank">
+                            <i class="fab fa-whatsapp me-2"></i>Pesan Sekarang
+                        </a>
+                        <a href="#layanan" class="btn btn-outline-custom btn-lg">Lihat Layanan</a>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="hero-image">
+                        <img src="img/postermtm.jpeg" alt="Mbak Tulung Mbak Nganjuk">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services -->
+    <section id="layanan" class="py-5">
+        <div class="container py-5">
+            <div class="section-header" data-aos="fade-up">
+                <div class="section-badge">Layanan Kami</div>
+                <h2 class="section-title">Apa yang Bisa Kami <span>Bantu?</span></h2>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-3" data-aos="fade-up">
+                    <div class="pricing-card">
+                        <div class="pricing-icon"><i class="fas fa-car-side"></i></div>
+                        <h3 class="pricing-name">Antar Jemput</h3>
+                        <p style="color: rgba(255,255,255,0.7);">Area Nganjuk dengan peta interaktif. Driver ramah & tepat waktu.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="100">
+                    <div class="pricing-card">
+                        <div class="pricing-icon"><i class="fas fa-camera-retro"></i></div>
+                        <h3 class="pricing-name">Edit Foto</h3>
+                        <p style="color: rgba(255,255,255,0.7);">Edit background & baju foto untuk kebutuhan pribadi, bisnis, dan sosial media.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="200">
+                    <div class="pricing-card">
+                        <div class="pricing-icon"><i class="fas fa-file-alt"></i></div>
+                        <h3 class="pricing-name">Penulisan Makalah</h3>
+                        <p style="color: rgba(255,255,255,0.7);">Makalah, laporan & tugas sekolah</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="300">
+                    <div class="pricing-card">
+                        <div class="pricing-icon"><i class="fas fa-laptop-code"></i></div>
+                        <h3 class="pricing-name">Desain Coding</h3>
+                        <p style="color: rgba(255,255,255,0.7);">Landing page, website UMKM, website tugas kuliah, responsive mobile.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MAP SECTION - WITH CLICK FEATURE -->
+    <section id="antar-jemput" class="map-section">
+        <div class="container">
+            <div class="section-header" data-aos="fade-up">
+                <div class="section-badge" style="background: rgba(0, 217, 255, 0.1); border-color: rgba(0, 217, 255, 0.3); color: var(--accent-cyan);">Kalkulator Cerdas</div>
+                <h2 class="section-title">Hitung Biaya <span style="background: var(--gradient-3); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Antar Jemput</span></h2>
+                <p class="section-subtitle">Cari lokasi, klik langsung di peta, atau gunakan GPS - pilih cara termudah!</p>
+            </div>
+
+            <div class="map-container" data-aos="zoom-in">
+                <!-- Loading -->
+                <div class="map-loading" id="mapLoading">
+                    <div class="loader-spinner"></div>
+                    <div style="color: var(--accent-cyan); font-weight: 600;">Memuat Peta Detail...</div>
+                </div>
+
+                <!-- Map -->
+                <div id="map"></div>
+
+                <!-- Click Mode Indicator - NEW -->
+                <div class="click-mode-indicator" id="clickModeIndicator" style="display: none;">
+                    <i class="fas fa-mouse-pointer"></i>
+                    <span id="clickModeText">Klik di peta untuk lokasi jemput</span>
+                </div>
+
+                <!-- Click Hint - NEW -->
+                <div class="click-hint" id="clickHint">
+                    <i class="fas fa-hand-pointer"></i>
+                    <div class="click-hint-text" id="clickHintText">Klik di peta untuk pilih lokasi jemput</div>
+                </div>
+
+                <!-- Top Bar -->
+                <div class="map-top-bar">
+                    <div class="search-panel">
+                        <div class="search-row pickup">
+                            <div class="search-input-wrapper">
+                                <i class="fas fa-circle input-icon" style="font-size: 8px;"></i>
+                                <input type="text" class="map-search-input" id="pickupInput" placeholder="Cari lokasi jemput..." autocomplete="off">
+                                <div class="autocomplete-list" id="pickupAutocomplete"></div>
+                            </div>
+                            <button class="btn-locate" onclick="getMyLocation('pickup')" title="Gunakan lokasi saya">
+                                <i class="fas fa-location-crosshairs"></i>
+                            </button>
+                        </div>
+
+                        <div class="search-row destination">
+                            <div class="search-input-wrapper">
+                                <i class="fas fa-square input-icon" style="font-size: 7px;"></i>
+                                <input type="text" class="map-search-input" id="destinationInput" placeholder="Cari lokasi tujuan..." autocomplete="off">
+                                <div class="autocomplete-list" id="destinationAutocomplete"></div>
+                            </div>
+                            <button class="btn-locate" onclick="getMyLocation('destination')" title="Gunakan lokasi saya">
+                                <i class="fas fa-location-crosshairs"></i>
+                            </button>
+                        </div>
+
+                        <div class="map-actions">
+                            <button class="map-action-btn primary" id="calculateBtn" onclick="calculateRoute()" disabled>
+                                <i class="fas fa-calculator"></i> Hitung
+                            </button>
+                            <button class="map-action-btn secondary" onclick="resetMap()">
+                                <i class="fas fa-redo"></i> Reset
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="layer-control">
+                        <button class="layer-btn active" onclick="changeLayer('osm', this)">Detail</button>
+                        <button class="layer-btn" onclick="changeLayer('satellite', this)">Satelit</button>
+                        <button class="layer-btn" onclick="changeLayer('hybrid', this)">Hybrid</button>
+                    </div>
+                </div>
+
+                <!-- POI Legend -->
+                <div class="poi-legend">
+                    <div class="poi-legend-title">Tempat Terdekat</div>
+                    <div class="poi-legend-item">
+                        <div class="poi-legend-icon" style="background: #25D366;">🕌</div>
+                        <span>Masjid</span>
+                    </div>
+                    <div class="poi-legend-item">
+                        <div class="poi-legend-icon" style="background: #FF6B6B;"></div>
+                        <span>Minimarket</span>
+                    </div>
+                    <div class="poi-legend-item">
+                        <div class="poi-legend-icon" style="background: #4ECDC4;">🏫</div>
+                        <span>Sekolah</span>
+                    </div>
+                    <div class="poi-legend-item">
+                        <div class="poi-legend-icon" style="background: #FF6B9D;"></div>
+                        <span>Rumah Sakit</span>
+                    </div>
+                    <div class="poi-legend-item">
+                        <div class="poi-legend-icon" style="background: #FFA500;">⛽</div>
+                        <span>SPBU</span>
+                    </div>
+                    <div class="poi-legend-item">
+                        <div class="poi-legend-icon" style="background: #9B59B6;">🏧</div>
+                        <span>ATM</span>
+                    </div>
+                </div>
+
+                <!-- Result Panel -->
+                <div class="result-panel" id="resultPanel">
+                    <div class="result-header">
+                        <div class="result-title">💰 Estimasi Biaya</div>
+                        <button class="result-close" onclick="document.getElementById('resultPanel').classList.remove('show')">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="result-price-value" id="resultPrice">Rp 0</div>
+                    <div class="result-details">
+                        <div class="result-detail-item">
+                            <i class="fas fa-road"></i>
+                            <div class="value" id="resultDistance">0 km</div>
+                            <div class="label">Jarak</div>
+                        </div>
+                        <div class="result-detail-item">
+                            <i class="fas fa-clock"></i>
+                            <div class="value" id="resultTime">0 mnt</div>
+                            <div class="label">Waktu</div>
+                        </div>
+                        <div class="result-detail-item">
+                            <i class="fas fa-tag"></i>
+                            <div class="value"></div>
+                            <div class="label"></div>
+                        </div>
+                    </div>
+                    <div class="discount-notice" id="discountNotice" style="display: none;">
+                         Diskon 30% diterapkan! (Perjalanan di atas 7 km)
+                    </div>
+                    <div class="result-actions">
+                        <a href="#" id="waOrderBtn" class="wa-btn" target="_blank">
+                            <i class="fab fa-whatsapp me-1"></i> Pesan
+                        </a>
+                        <a href="#" id="gmapsBtn" class="gmaps-btn" target="_blank">
+                            <i class="fas fa-directions me-1"></i> Maps
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing -->
+    <section id="harga" class="pricing-section">
+        <div class="container">
+            <div class="section-header" data-aos="fade-up">
+                <div class="section-badge">Daftar Harga</div>
+                <h2 class="section-title">Paket Layanan <span>Terjangkau</span></h2>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-3" data-aos="fade-up">
+                    <div class="pricing-card">
+                        <div class="pricing-icon"><i class="fas fa-image"></i></div>
+                        <h3 class="pricing-name">Edit Foto</h3>
+                        <ul class="pricing-features">
+                            <li><i class="fas fa-check"></i> Mulai: <strong>Rp 3.000</strong></li>
+                            <li><i class="fas fa-check"></i> Edit background & baju</li>
+                            <li><i class="fas fa-check"></i> Revisi sampai sesuai</li>
+                        </ul>
+                        <a href="https://wa.me/6281456033036" class="btn btn-outline-custom w-100" target="_blank">Pilih Paket</a>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="100">
+                    <div class="pricing-card featured">
+                        <div class="pricing-icon" style="background: var(--gradient-gold);"><i class="fas fa-book"></i></div>
+                        <h3 class="pricing-name">Jasa Makalah</h3>
+                        <ul class="pricing-features">
+                            <li><i class="fas fa-check"></i> <strong>Rp 2.000</strong>/halaman</li>
+                            <li><i class="fas fa-check"></i> Cover Rp 1.000</li>
+                            <li><i class="fas fa-check"></i> Daftar Isi & Pustaka GRATIS</li>
+                            <li><i class="fas fa-check"></i> Revisi hingga 5x</li>
+                        </ul>
+                        <a href="https://wa.me/6281456033036" class="btn btn-custom w-100" target="_blank">Pilih Paket</a>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="200">
+                    <div class="pricing-card">
+                        <div class="pricing-icon" style="background: var(--gradient-3);"><i class="fas fa-code"></i></div>
+                        <h3 class="pricing-name">Desain Coding</h3>
+                        <ul class="pricing-features">
+                            <li><i class="fas fa-check"></i> Landing Page: <strong>Rp 15.000</strong></li>
+                            <li><i class="fas fa-check"></i> Responsive Mobile</li>
+                            <li><i class="fas fa-check"></i> 2x Revisi Gratis</li>
+                        </ul>
+                        <a href="https://wa.me/6281456033036" class="btn btn-outline-custom w-100" target="_blank">Pilih Paket</a>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="300">
+                    <div class="pricing-card">
+                        <div class="pricing-icon" style="background: var(--gradient-3);"><i class="fas fa-route"></i></div>
+                        <h3 class="pricing-name">Antar Jemput</h3>
+                        <ul class="pricing-features">
+                            <li><i class="fas fa-check"></i> <strong>Rp 2.000</strong>/km</li>
+                            <li><i class="fas fa-check"></i> Peta Interaktif</li>
+                            <li><i class="fas fa-check"></i> Diskon 30% &gt; 7km</li>
+                        </ul>
+                        <a href="#antar-jemput" class="btn btn-outline-custom w-100">Hitung Biaya</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq-section">
+        <div class="container">
+            <div class="section-header" data-aos="fade-up">
+                <div class="section-badge">FAQ</div>
+                <h2 class="section-title">Pertanyaan <span>Umum</span></h2>
+            </div>
+            <div class="row justify-content-center">
+                <div class="col-lg-9">
+                    <div class="accordion" id="faqAccordion" data-aos="fade-up">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                                    <i class="fas fa-question-circle me-2"></i>Bisa antar jemput luar kota mbak?
+                                </button>
+                            </h2>
+                            <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    Bisa<strong> untuk area Nganjuk dan Kediri</strong> kalau antar/jemput saja bisa area <strong>Nganjuk, Kediri, Tulungagung, Blitar & Malang</strong>.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                                    <i class="fas fa-question-circle me-2"></i>Bisa edit foto apa saja?
+                                </button>
+                            </h2>
+                            <div id="faq2" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    Edit foto yang disediakan adalah <strong>background dan baju</strong>.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                                    <i class="fas fa-question-circle me-2"></i>Berapa lama pengerjaan makalah?
+                                </button>
+                            </h2>
+                            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    Waktu pengerjaan tergantung tingkat kesulitan dan jumlah halaman. Biasanya 1-5 hari kerja.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                                    <i class="fas fa-question-circle me-2"></i>Apakah bisa revisi?
+                                </button>
+                            </h2>
+                            <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    Tentu! Kami menyediakan revisi gratis hingga hasil sesuai keinginan Anda.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="kontak" class="contact-section">
+        <div class="container">
+            <div class="section-header" data-aos="fade-up">
+                <div class="section-badge" style="background: rgba(37, 211, 102, 0.1); border-color: rgba(37, 211, 102, 0.3); color: #25D366;">Kontak Kami</div>
+                <h2 class="section-title">Hubungi <span style="color: #25D366;">Kami</span></h2>
+            </div>
+           <div class="contact-card" data-aos="zoom-in">
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <!-- WhatsApp - Klik untuk Chat -->
+            <a href="https://wa.me/6281456033036?text=Halo%20Mbak%20Tulung,%20saya%20ingin%20bertanya" 
+               target="_blank" 
+               rel="noopener noreferrer"
+               class="contact-info-item-link">
+                <div class="contact-info-item">
+                    <div class="contact-icon" style="background: #25D366;"><i class="fab fa-whatsapp"></i></div>
+                    <div>
+                        <h5>WhatsApp</h5>
+                        <p style="color: rgba(255,255,255,0.6); margin: 0;">+62 814-5603-3036</p>
+                        <small style="color: var(--accent-cyan); font-size: 11px;">
+                            <i class="fas fa-external-link-alt me-1"></i>Klik untuk chat
+                        </small>
+                    </div>
+                    <i class="fas fa-chevron-right" style="color: rgba(255,255,255,0.3); margin-left: auto;"></i>
+                </div>
+            </a>
+
+            <!-- Tiktok - Klik untuk Buka Profil -->
+            <a href="https://www.tiktok.com/@mbaktulungmbakngjk" 
+               target="_blank" 
+               rel="noopener noreferrer"
+               class="contact-info-item-link">
+                <div class="contact-info-item">
+                    <div class="contact-icon" style="background: linear-gradient(135deg, #000000, #ff0050, #00f2ea);"><i class="fab fa-tiktok"></i></div>
+                    <div>
+                        <h5>Tiktok</h5>
+                        <p style="color: rgba(255,255,255,0.6); margin: 0;">@mbaktulungmbakngjk</p>
+                        <small style="color: var(--accent-cyan); font-size: 11px;">
+                            <i class="fas fa-external-link-alt me-1"></i>Klik untuk follow
+                        </small>
+                    </div>
+                    <i class="fas fa-chevron-right" style="color: rgba(255,255,255,0.3); margin-left: auto;"></i>
+                </div>
+            </a>
+
+            <!-- Lokasi - Klik untuk Buka Google Maps -->
+            <a href="https://maps.app.goo.gl/T7wA4okQCgDqD4Y58" 
+               target="_blank" 
+               rel="noopener noreferrer"
+               class="contact-info-item-link">
+                <div class="contact-info-item">
+                    <div class="contact-icon"><i class="fas fa-map-marker-alt"></i></div>
+                    <div>
+                        <h5>Lokasi</h5>
+                        <p style="color: rgba(255,255,255,0.6); margin: 0;">Nganjuk, Jawa Timur</p>
+                        <small style="color: var(--accent-cyan); font-size: 11px;">
+                            <i class="fas fa-external-link-alt me-1"></i>Klik untuk lihat di Maps
+                        </small>
+                    </div>
+                    <i class="fas fa-chevron-right" style="color: rgba(255,255,255,0.3); margin-left: auto;"></i>
+                </div>
+            </a>
+        </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="footer-brand">Mbak Tulung Mbak Nganjuk</div>
+                    <p style="color: rgba(255,255,255,0.6);">Solusi cepat & terpercaya untuk berbagai kebutuhan jasa Anda di Nganjuk.</p>
+                </div>
+                <div class="col-lg-4 col-6">
+                    <h6 class="mb-3">Menu</h6>
+                    <ul class="footer-links">
+                        <li><a href="#beranda">Beranda</a></li>
+                        <li><a href="#layanan">Layanan</a></li>
+                        <li><a href="#harga">Harga</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4 col-6">
+                    <h6 class="mb-3">Jam Operasional</h6>
+                    <ul class="footer-links">
+                        <li>Senin - Jumat: 07.00 - 21.00</li>
+                        <li>Sabtu: 08.00 - 22.00</li>
+                        <li>Minggu: H-1</li>
+                    </ul>
+                </div>
+            </div>
+            <hr style="border-color: rgba(255,255,255,0.1); margin: 30px 0 20px;">
+            <p class="text-center mb-0" style="color: rgba(255,255,255,0.4); font-size: 0.9rem;">
+                &copy; 2026 Mbak Tulung Mbak Nganjuk | Nganjuk, Jawa Timur
+            </p>
+        </div>
+    </footer>
+
+    <!-- Floating WA -->
+    <a href="https://wa.me/6281456033036" class="floating-wa" target="_blank" title="Chat WhatsApp">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <script>
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                const loader = document.getElementById('loader');
+                loader.style.opacity = '0';
+                setTimeout(() => loader.style.display = 'none', 500);
+            }, 1000);
+        });
+
+        // Particles
+        (function() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 15; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                const size = Math.random() * 8 + 4;
+                p.style.width = p.style.height = `${size}px`;
+                p.style.left = `${Math.random() * 100}%`;
+                p.style.animationDelay = `${Math.random() * 20}s`;
+                p.style.animationDuration = `${Math.random() * 10 + 15}s`;
+                container.appendChild(p);
+            }
+        })();
+
+        AOS.init({ once: true, offset: 80, duration: 700 });
+
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 80) navbar.classList.add('scrolled');
+            else navbar.classList.remove('scrolled');
+        });
+
+        // ============================================
+        // MAP CONFIGURATION - WITH CLICK FEATURE
+        // ============================================
+        let map;
+        let currentLayer;
+        let pickupMarker = null;
+        let destinationMarker = null;
+        let routeLine = null;
+        let pickupCoords = null;
+        let destinationCoords = null;
+        let poiLayer = null;
+        let clickMode = null; // 'pickup' or 'destination' or null
+        let isClickModeActive = false;
+
+        const NGANJUK_CENTER = [-7.714482,112.023165];
+        const RATE_PER_KM = 2000;
+        const DISCOUNT_THRESHOLD_KM = 7;
+        const DISCOUNT_PERCENT = 0.3;
+
+        // Tile Layers
+        const tileLayers = {
+            osm: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors',
+                maxZoom: 19
+            }),
+            satellite: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                attribution: 'Tiles &copy; Esri',
+                maxZoom: 21
+            }),
+            hybrid: L.layerGroup([
+                L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'),
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { opacity: 0.5 })
+            ])
+        };
+
+        // POI Categories
+        const poiCategories = {
+            mosque: { emoji: '🕌', color: '#25D366', label: 'Masjid', query: 'amenity=place_of_worship AND religion=muslim' },
+            minimarket: { emoji: '🏪', color: '#FF6B6B', label: 'Minimarket', query: 'shop=convenience OR shop=supermarket OR name~"Alfamart|Indomaret"' },
+            school: { emoji: '🏫', color: '#4ECDC4', label: 'Sekolah', query: 'amenity=school OR amenity=university OR amenity=college' },
+            hospital: { emoji: '', color: '#FF6B9D', label: 'Rumah Sakit', query: 'amenity=hospital OR amenity=clinic' },
+            fuel: { emoji: '⛽', color: '#FFA500', label: 'SPBU', query: 'amenity=fuel' },
+            atm: { emoji: '🏧', color: '#9B59B6', label: 'ATM', query: 'amenity=atm' }
+        };
+
+        // ============================================
+        // INIT MAP
+        // ============================================
+        function initMap() {
+            try {
+                map = L.map('map', {
+                    zoomControl: false,
+                    center: NGANJUK_CENTER,
+                    zoom: 17,
+                    minZoom: 10,
+                    maxZoom: 19
+                });
+
+                currentLayer = tileLayers.osm;
+                currentLayer.addTo(map);
+
+                // Add POI layer
+                poiLayer = L.layerGroup().addTo(map);
+
+                // Add main marker
+                addMainMarker();
+
+                // Setup search
+                setupSearchInput('pickupInput', 'pickupAutocomplete', 'pickup');
+                setupSearchInput('destinationInput', 'destinationAutocomplete', 'destination');
+
+                // Load POI
+                map.on('moveend', debounce(loadPOI, 1000));
+                map.on('zoomend', debounce(loadPOI, 1000));
+                loadPOI();
+
+                // Add click event for map - NEW
+                map.on('click', handleMapClick);
+
+                setTimeout(() => {
+                    document.getElementById('mapLoading').classList.add('hidden');
+                }, 1000);
+
+                console.log('✅ Map initialized with click feature');
+            } catch (error) {
+                console.error(' Map init error:', error);
+            }
+        }
+
+        // Add Main Marker
+        function addMainMarker() {
+            const icon = L.divIcon({
+                className: '',
+                html: `<div style="
+                    background: linear-gradient(135deg, #ffd700, #ffed4e);
+                    width: 50px; height: 50px;
+                    border-radius: 50%;
+                    display: flex; align-items: center; justify-content: center;
+                    border: 4px solid white;
+                    box-shadow: 0 5px 20px rgba(255, 215, 0, 0.6);
+                    animation: markerPulse 2s infinite;
+                ">
+                    <img src="img/logomtm.jpeg" style="width: 35px; height: 35px; border-radius: 50%; object-fit: cover;">
+                </div>`,
+                iconSize: [50, 50],
+                iconAnchor: [25, 50]
+            });
+
+            const marker = L.marker(NGANJUK_CENTER, {icon: icon}).addTo(map);
+            marker.bindPopup(`
+                <div class="popup-content">
+                    <div class="popup-title">📍 Mbak Tulung Mbak Nganjuk</div>
+                    <div class="popup-address">
+                        Pusat Layanan<br>
+                        ⏰ Buka: 07.00 - 21.00 WIB
+                    </div>
+                </div>
+            `, {className: 'custom-popup'});
+        }
+
+        // ============================================
+        // CLICK ON MAP FEATURE - NEW
+        // ============================================
+        function handleMapClick(e) {
+            // Don't handle if clicking on POI or existing markers
+            if (e.originalEvent.target.classList.contains('poi-marker')) {
+                return;
+            }
+
+            const coords = e.latlng;
+
+            if (!pickupCoords) {
+                // First click - set pickup
+                setMarker('pickup', coords, `${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)}`);
+                document.getElementById('pickupInput').value = 'Mencari alamat...';
+                
+                // Reverse geocode
+                reverseGeocode(coords).then(address => {
+                    document.getElementById('pickupInput').value = address;
+                });
+
+                updateCalculateButton();
+                showClickHint('destination');
+                
+            } else if (!destinationCoords) {
+                // Second click - set destination
+                setMarker('destination', coords, `${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)}`);
+                document.getElementById('destinationInput').value = 'Mencari alamat...';
+                
+                // Reverse geocode
+                reverseGeocode(coords).then(address => {
+                    document.getElementById('destinationInput').value = address;
+                });
+
+                updateCalculateButton();
+                hideClickHint();
+                
+                // Auto calculate after short delay
+                setTimeout(() => {
+                    if (pickupCoords && destinationCoords) {
+                        calculateRoute();
+                    }
+                }, 1000);
+            }
+        }
+
+        // Reverse Geocode
+        async function reverseGeocode(coords) {
+            try {
+                const response = await fetch(
+                    `https://nominatim.openstreetmap.org/reverse?format=json&lat=${coords.lat}&lon=${coords.lng}&zoom=18`,
+                    { headers: { 'Accept-Language': 'id' } }
+                );
+                const data = await response.json();
+                if (data && data.display_name) {
+                    const parts = data.display_name.split(',');
+                    return parts.slice(0, 3).join(',').trim();
+                }
+                return `${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)}`;
+            } catch (error) {
+                return `${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)}`;
+            }
+        }
+
+        // Show Click Hint
+        function showClickHint(mode) {
+            const hint = document.getElementById('clickHint');
+            const hintText = document.getElementById('clickHintText');
+            
+            if (mode === 'pickup') {
+                hintText.textContent = 'Klik di peta untuk pilih lokasi jemput';
+            } else {
+                hintText.textContent = 'Klik di peta untuk pilih lokasi tujuan';
+            }
+            
+            hint.classList.add('show');
+            
+            // Auto hide after 5 seconds
+            setTimeout(() => {
+                hint.classList.remove('show');
+            }, 5000);
+        }
+
+        function hideClickHint() {
+            document.getElementById('clickHint').classList.remove('show');
+        }
+
+        // ============================================
+        // POI LOADING
+        // ============================================
+        async function loadPOI() {
+            if (!map) return;
+
+            const bounds = map.getBounds();
+            const south = bounds.getSouth();
+            const west = bounds.getWest();
+            const north = bounds.getNorth();
+            const east = bounds.getEast();
+
+            const queries = Object.values(poiCategories).map(cat => 
+                `node[${cat.query}](${south},${west},${north},${east});`
+            ).join('\n');
+
+            const overpassQuery = `
+                [out:json][timeout:25];
+                (
+                    ${queries}
+                );
+                out body;
+            `;
+
+            try {
+                const response = await fetch('https://overpass-api.de/api/interpreter', {
+                    method: 'POST',
+                    body: overpassQuery
+                });
+                const data = await response.json();
+
+                poiLayer.clearLayers();
+
+                data.elements.forEach(element => {
+                    if (element.type === 'node' && element.lat && element.lon) {
+                        const category = detectCategory(element);
+                        if (category) {
+                            const poiIcon = L.divIcon({
+                                className: '',
+                                html: `<div class="poi-marker" style="
+                                    background: ${category.color};
+                                    width: 28px; height: 28px;
+                                ">${category.emoji}</div>`,
+                                iconSize: [28, 28],
+                                iconAnchor: [14, 14]
+                            });
+
+                            const name = element.tags.name || element.tags['name:en'] || category.label;
+                            const marker = L.marker([element.lat, element.lon], {icon: poiIcon});
+                            marker.bindPopup(`
+                                <div class="popup-content">
+                                    <div class="popup-title">${category.emoji} ${name}</div>
+                                    <div class="popup-address">${category.label}</div>
+                                </div>
+                            `, {className: 'custom-popup'});
+                            
+                            poiLayer.addLayer(marker);
+                        }
+                    }
+                });
+
+                console.log(`✅ Loaded ${data.elements.length} POI`);
+            } catch (error) {
+                console.error(' POI load error:', error);
+            }
+        }
+
+        function detectCategory(element) {
+            const tags = element.tags;
+            
+            if (tags.amenity === 'place_of_worship' && tags.religion === 'muslim') return poiCategories.mosque;
+            if (tags.shop === 'convenience' || tags.shop === 'supermarket') return poiCategories.minimarket;
+            if (tags.name && /Alfamart|Indomaret/i.test(tags.name)) return poiCategories.minimarket;
+            if (tags.amenity === 'school' || tags.amenity === 'university' || tags.amenity === 'college') return poiCategories.school;
+            if (tags.amenity === 'hospital' || tags.amenity === 'clinic') return poiCategories.hospital;
+            if (tags.amenity === 'fuel') return poiCategories.fuel;
+            if (tags.amenity === 'atm') return poiCategories.atm;
+            
+            return null;
+        }
+
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // ============================================
+        // SEARCH & AUTOCOMPLETE
+        // ============================================
+        let searchTimeout = null;
+
+        function setupSearchInput(inputId, listId, type) {
+            const input = document.getElementById(inputId);
+            const list = document.getElementById(listId);
+
+            input.addEventListener('input', function() {
+                clearTimeout(searchTimeout);
+                const query = this.value.trim();
+
+                if (query.length < 3) {
+                    list.classList.remove('show');
+                    return;
+                }
+
+                searchTimeout = setTimeout(() => {
+                    searchPlace(query, list, type);
+                }, 500);
+            });
+
+            input.addEventListener('focus', function() {
+                if (list.children.length > 0) {
+                    list.classList.add('show');
+                }
+            });
+
+            document.addEventListener('click', function(e) {
+                if (!input.contains(e.target) && !list.contains(e.target)) {
+                    list.classList.remove('show');
+                }
+            });
+        }
+
+        async function searchPlace(query, listElement, type) {
+            try {
+                const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=6&countrycodes=id&viewbox=111.85,-7.65,111.95,-7.55&bounded=0&addressdetails=1`;
+                
+                const response = await fetch(url, {
+                    headers: { 'Accept-Language': 'id' }
+                });
+                const data = await response.json();
+
+                listElement.innerHTML = '';
+
+                if (data.length === 0) {
+                    listElement.innerHTML = `
+                        <div class="autocomplete-item" style="cursor: default; color: rgba(255,255,255,0.5);">
+                            <i class="fas fa-info-circle"></i>
+                            <div>
+                                <span class="place-name">Tidak ditemukan</span>
+                                <span class="place-detail">Coba kata kunci lain</span>
+                            </div>
+                        </div>
+                    `;
+                    listElement.classList.add('show');
+                    return;
+                }
+
+                data.forEach(place => {
+                    const item = document.createElement('div');
+                    item.className = 'autocomplete-item';
+                    
+                    const parts = place.display_name.split(',');
+                    const shortName = parts[0];
+                    const detail = parts.slice(1, 3).join(',').trim();
+
+                    item.innerHTML = `
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div style="flex: 1; min-width: 0;">
+                            <span class="place-name">${shortName}</span>
+                            <span class="place-detail">${detail}</span>
+                        </div>
+                    `;
+
+                    item.addEventListener('click', () => {
+                        selectPlace(place, type);
+                        listElement.classList.remove('show');
+                    });
+
+                    listElement.appendChild(item);
+                });
+
+                listElement.classList.add('show');
+            } catch (error) {
+                console.error('Search error:', error);
+            }
+        }
+
+        function selectPlace(place, type) {
+            const coords = L.latLng(parseFloat(place.lat), parseFloat(place.lon));
+            const inputId = type === 'pickup' ? 'pickupInput' : 'destinationInput';
+            document.getElementById(inputId).value = place.display_name.split(',').slice(0, 2).join(',');
+
+            if (type === 'pickup') {
+                setMarker('pickup', coords, place.display_name);
+            } else {
+                setMarker('destination', coords, place.display_name);
+            }
+
+            updateCalculateButton();
+            map.panTo(coords);
+            map.setZoom(18);
+
+            // Show hint for next step
+            if (type === 'pickup' && !destinationCoords) {
+                showClickHint('destination');
+            }
+        }
+
+        // ============================================
+        // GEOLOCATION
+        // ============================================
+        function getMyLocation(type) {
+            if (!navigator.geolocation) {
+                alert('❌ Browser Anda tidak mendukung fitur lokasi.');
+                return;
+            }
+
+            const btn = event.target.closest('.btn-locate');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            btn.disabled = true;
+
+            navigator.geolocation.getCurrentPosition(
+                async (position) => {
+                    const coords = L.latLng(
+                        position.coords.latitude,
+                        position.coords.longitude
+                    );
+
+                    let address = `${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)}`;
+                    try {
+                        const response = await fetch(
+                            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${coords.lat}&lon=${coords.lng}&zoom=18`,
+                            { headers: { 'Accept-Language': 'id' } }
+                        );
+                        const data = await response.json();
+                        if (data && data.display_name) {
+                            address = data.display_name.split(',').slice(0, 3).join(',');
+                        }
+                    } catch (e) {
+                        console.log('Reverse geocode failed');
+                    }
+
+                    if (type === 'pickup') {
+                        setMarker('pickup', coords, address);
+                        document.getElementById('pickupInput').value = address;
+                    } else {
+                        setMarker('destination', coords, address);
+                        document.getElementById('destinationInput').value = address;
+                    }
+
+                    map.panTo(coords);
+                    map.setZoom(18);
+                    updateCalculateButton();
+
+                    btn.innerHTML = originalHTML;
+                    btn.disabled = false;
+
+                    // Show hint for next step
+                    if (type === 'pickup' && !destinationCoords) {
+                        showClickHint('destination');
+                    }
+                },
+                (error) => {
+                    btn.innerHTML = originalHTML;
+                    btn.disabled = false;
+
+                    let message = '';
+                    switch(error.code) {
+                        case error.PERMISSION_DENIED:
+                            message = '❌ Akses lokasi ditolak.\n\nSilakan izinkan akses lokasi di browser Anda.';
+                            break;
+                        case error.POSITION_UNAVAILABLE:
+                            message = '❌ Lokasi tidak tersedia.\nPastikan GPS aktif.';
+                            break;
+                        case error.TIMEOUT:
+                            message = ' Timeout.\nSilakan coba lagi.';
+                            break;
+                        default:
+                            message = ' Gagal mendapatkan lokasi.';
+                    }
+                    alert(message);
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 0
+                }
+            );
+        }
+
+        // ============================================
+        // MARKERS
+        // ============================================
+        function setMarker(type, coords, address) {
+            if (type === 'pickup') {
+                if (pickupMarker) map.removeLayer(pickupMarker);
+                const icon = L.divIcon({
+                    className: '',
+                    html: `<div style="
+                        background: #ff4757; width: 38px; height: 38px;
+                        border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+                        border: 3px solid white;
+                        box-shadow: 0 4px 15px rgba(255, 71, 87, 0.6);
+                        display: flex; align-items: center; justify-content: center;
+                    ">
+                        <i class="fas fa-circle" style="color: white; font-size: 10px; transform: rotate(45deg);"></i>
+                    </div>`,
+                    iconSize: [38, 38], iconAnchor: [19, 38]
+                });
+                pickupMarker = L.marker(coords, {icon: icon}).addTo(map);
+                pickupMarker.bindPopup(`
+                    <div class="popup-content">
+                        <div class="popup-title" style="color: #ff4757;"> Lokasi Jemput</div>
+                        <div class="popup-address">${address}</div>
+                    </div>
+                `, {className: 'custom-popup'}).openPopup();
+                pickupCoords = coords;
+            } else {
+                if (destinationMarker) map.removeLayer(destinationMarker);
+                const icon = L.divIcon({
+                    className: '',
+                    html: `<div style="
+                        background: #2ed573; width: 38px; height: 38px;
+                        border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+                        border: 3px solid white;
+                        box-shadow: 0 4px 15px rgba(46, 213, 115, 0.6);
+                        display: flex; align-items: center; justify-content: center;
+                    ">
+                        <i class="fas fa-flag-checkered" style="color: white; font-size: 14px; transform: rotate(45deg);"></i>
+                    </div>`,
+                    iconSize: [38, 38], iconAnchor: [19, 38]
+                });
+                destinationMarker = L.marker(coords, {icon: icon}).addTo(map);
+                destinationMarker.bindPopup(`
+                    <div class="popup-content">
+                        <div class="popup-title" style="color: #2ed573;">🏁 Lokasi Tujuan</div>
+                        <div class="popup-address">${address}</div>
+                    </div>
+                `, {className: 'custom-popup'}).openPopup();
+                destinationCoords = coords;
+            }
+        }
+
+        // ============================================
+        // CALCULATE ROUTE
+        // ============================================
+        function updateCalculateButton() {
+            const btn = document.getElementById('calculateBtn');
+            if (pickupCoords && destinationCoords) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-calculator"></i> Hitung';
+            } else if (pickupCoords) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-map-marker-alt"></i> Pilih Tujuan';
+            } else {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-calculator"></i> Hitung';
+            }
+        }
+
+        async function calculateRoute() {
+            if (!pickupCoords || !destinationCoords) {
+                alert('Silakan pilih lokasi jemput dan tujuan terlebih dahulu!');
+                return;
+            }
+
+            const btn = document.getElementById('calculateBtn');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menghitung...';
+            btn.disabled = true;
+
+            let distance = 0;
+            let duration = 0;
+            let routeCoords = [];
+            let usedRouting = false;
+
+            try {
+                const url = `https://router.project-osrm.org/route/v1/driving/${pickupCoords.lng},${pickupCoords.lat};${destinationCoords.lng},${destinationCoords.lat}?overview=full&geometries=geojson`;
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (data.routes && data.routes.length > 0) {
+                    const route = data.routes[0];
+                    distance = route.distance / 1000;
+                    duration = route.duration / 60;
+                    routeCoords = route.geometry.coordinates.map(c => [c[1], c[0]]);
+                    usedRouting = true;
+                }
+            } catch (error) {
+                console.log('OSRM failed, using Haversine');
+            }
+
+            if (!usedRouting) {
+                distance = calculateHaversine(pickupCoords, destinationCoords);
+                duration = (distance / 30) * 60;
+                routeCoords = [
+                    [pickupCoords.lat, pickupCoords.lng],
+                    [destinationCoords.lat, destinationCoords.lng]
+                ];
+            }
+
+            if (routeLine) map.removeLayer(routeLine);
+            routeLine = L.polyline(routeCoords, {
+                color: '#00d9ff',
+                weight: 5,
+                opacity: 0.9,
+                dashArray: usedRouting ? null : '10, 10'
+            }).addTo(map);
+
+            const group = L.featureGroup([pickupMarker, destinationMarker]);
+            map.fitBounds(group.getBounds(), { padding: [100, 100], maxZoom: 16 });
+
+            let price = Math.ceil(distance * RATE_PER_KM);
+            let hasDiscount = false;
+            if (distance > DISCOUNT_THRESHOLD_KM) {
+                price = Math.ceil(price * (1 - DISCOUNT_PERCENT));
+                hasDiscount = true;
+            }
+
+            document.getElementById('resultPrice').textContent = 'Rp ' + price.toLocaleString('id-ID');
+            document.getElementById('resultDistance').textContent = distance.toFixed(2) + ' km';
+            document.getElementById('resultTime').textContent = Math.ceil(duration) + ' mnt';
+            document.getElementById('discountNotice').style.display = hasDiscount ? 'block' : 'none';
+
+            const waMessage = `Halo Mbak Tulung, saya ingin pesan antar jemput:%0A%0A📍 Jemput: ${document.getElementById('pickupInput').value}%0A🏁 Tujuan: ${document.getElementById('destinationInput').value}%0A Jarak: ${distance.toFixed(2)} km%0A💰 Estimasi: Rp ${price.toLocaleString('id-ID')}${hasDiscount ? ' (sudah diskon 30%)' : ''}`;
+            document.getElementById('waOrderBtn').href = `https://wa.me/6281456033036?text=${waMessage}`;
+            document.getElementById('gmapsBtn').href = `https://www.google.com/maps/dir/?api=1&origin=${pickupCoords.lat},${pickupCoords.lng}&destination=${destinationCoords.lat},${destinationCoords.lng}&travelmode=driving`;
+
+            document.getElementById('resultPanel').classList.add('show');
+
+            btn.innerHTML = originalHTML;
+            btn.disabled = false;
+        }
+
+        function calculateHaversine(coord1, coord2) {
+            const R = 6371;
+            const dLat = (coord2.lat - coord1.lat) * Math.PI / 180;
+            const dLon = (coord2.lng - coord1.lng) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                      Math.cos(coord1.lat * Math.PI / 180) * Math.cos(coord2.lat * Math.PI / 180) *
+                      Math.sin(dLon/2) * Math.sin(dLon/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            return R * c;
+        }
+
+        function resetMap() {
+            if (pickupMarker) { map.removeLayer(pickupMarker); pickupMarker = null; }
+            if (destinationMarker) { map.removeLayer(destinationMarker); destinationMarker = null; }
+            if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
+
+            pickupCoords = null;
+            destinationCoords = null;
+
+            document.getElementById('pickupInput').value = '';
+            document.getElementById('destinationInput').value = '';
+            document.getElementById('resultPanel').classList.remove('show');
+
+            updateCalculateButton();
+            map.setView(NGANJUK_CENTER, 17);
+            hideClickHint();
+        }
+
+        function changeLayer(layerName, btn) {
+            if (currentLayer) {
+                if (currentLayer.eachLayer) {
+                    currentLayer.eachLayer(l => map.removeLayer(l));
+                }
+                map.removeLayer(currentLayer);
+            }
+            currentLayer = tileLayers[layerName];
+            if (currentLayer.eachLayer) {
+                currentLayer.eachLayer(l => map.addLayer(l));
+                map.addLayer(currentLayer);
+            } else {
+                currentLayer.addTo(map);
+            }
+            document.querySelectorAll('.layer-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(initMap, 1200);
+        });
+    </script>
+</body>
+</html>
